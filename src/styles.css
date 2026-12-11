@@ -1890,3 +1890,18 @@ img {
     animation: none;
   }
 }
+
+/* Short desktop windows: drop the cover so the project list fits in the pinned card */
+@media (min-width: 641px) and (max-height: 760px) {
+  .wk-card {
+    gap: 20px;
+    padding-top: 84px;
+    padding-bottom: 28px;
+  }
+  .wk-card-cover {
+    display: none;
+  }
+  .wk-line-btn {
+    padding: 10px 0;
+  }
+}
