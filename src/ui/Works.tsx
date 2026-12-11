@@ -54,8 +54,9 @@ function WorkDetail({ item, data, onClose }: { item: WorkListItem; data: WorksLa
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
-    closeRef.current?.focus()
-    return () => opener?.focus()
+    closeRef.current?.focus({ preventScroll: true })
+    // preventScroll: focusing a row in the pinned gallery must not scroll it sideways
+    return () => opener?.focus({ preventScroll: true })
   }, [])
   const trapTab = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Tab' || !dialogRef.current) return
