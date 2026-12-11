@@ -5,10 +5,17 @@ import Works from './ui/Works'
 import Extras from './ui/Extras'
 import Nav from './ui/Nav'
 import CvPicker from './ui/CvPicker'
+import ErrorBoundary from './ui/ErrorBoundary'
 import { ContactIcon, DocIcon, InstagramIcon, LinkedInIcon, MailIcon, PhoneIcon } from './ui/Icons'
 import { HERO, PROFILE } from './data/profile'
 import { useLang, type Lang } from './i18n'
 import { isPhone, set3D, shouldUse3D } from './lite'
+
+const liteBackdrop = (
+  <div className="scene-lite" aria-hidden="true">
+    <img src="img/portrait.jpg" alt="" />
+  </div>
+)
 
 // The WebGL stack (three, r3f, postprocessing) is only downloaded when the 3D scene is used.
 const Stage3D = lazy(() => import('./scene/Stage3D'))
@@ -121,13 +128,13 @@ export default function App() {
   return (
     <div className={use3D ? 'is-3d' : 'is-lite'}>
       {use3D ? (
-        <Suspense fallback={<div className="loading-screen" aria-hidden="true" />}>
-          <Stage3D phone={phone} />
-        </Suspense>
+        <ErrorBoundary fallback={liteBackdrop}>
+          <Suspense fallback={<div className="loading-screen" aria-hidden="true" />}>
+            <Stage3D phone={phone} />
+          </Suspense>
+        </ErrorBoundary>
       ) : (
-        <div className="scene-lite" aria-hidden="true">
-          <img src="img/portrait.jpg" alt="" />
-        </div>
+        liteBackdrop
       )}
 
       <motion.div className="scrim" style={{ opacity: scrimOpacity }} aria-hidden="true" />
