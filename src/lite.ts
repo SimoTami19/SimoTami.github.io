@@ -46,5 +46,8 @@ export function set3D(on: boolean) {
   }
   const url = new URL(window.location.href)
   url.searchParams.delete('3d')
-  window.location.replace(url.toString())
+  url.hash = ''
+  // replace() to a URL that differs only by its #fragment would not reload the page
+  window.history.replaceState(null, '', url.toString())
+  window.location.reload()
 }
