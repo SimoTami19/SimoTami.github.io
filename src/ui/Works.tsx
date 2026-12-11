@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type Ref } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { WORKS, type WorkListItem, type WorkSection, type WorksLang } from '../data/works'
 import type { Lang } from '../i18n'
@@ -57,7 +57,7 @@ function WorkDetail({ item, data, onClose }: { item: WorkListItem; data: WorksLa
     closeRef.current?.focus()
     return () => opener?.focus()
   }, [])
-  const trapTab = (e: KeyboardEvent<HTMLDivElement>) => {
+  const trapTab = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Tab' || !dialogRef.current) return
     const els = dialogRef.current.querySelectorAll<HTMLElement>('button, a[href]')
     const first = els[0]
