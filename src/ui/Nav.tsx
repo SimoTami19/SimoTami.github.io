@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import type { Lang } from '../i18n'
 
 const LINKS: { href: string; en: string; it: string }[] = [
@@ -8,18 +9,27 @@ const LINKS: { href: string; en: string; it: string }[] = [
 ]
 
 export default function Nav({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
+  const close = () => setOpen(false)
   return (
-    <nav className="nav" aria-label="Main">
-      <a className="mark glass" href="#top" aria-label="Simone Tami, back to top">
+    <nav className={`nav${open ? ' is-open' : ''}`} aria-label="Main">
+      <a className="mark glass" href="#top" aria-label="Simone Tami, back to top" onClick={close}>
         st
       </a>
-      <div className="nav-links glass">
+      <div className="nav-links glass" id="nav-links">
         {LINKS.map((l) => (
-          <a key={l.href} href={l.href}>
+          <a key={l.href} href={l.href} onClick={close}>
             {l[lang]}
           </a>
         ))}
-        <a className="btn-white" href="#contact">
+        <a className="btn-white" href="#contact" onClick={close}>
           {lang === 'it' ? 'Parliamone' : "Let's talk"}
         </a>
       </div>
@@ -30,6 +40,17 @@ export default function Nav({ lang, setLang }: { lang: Lang; setLang: (l: Lang) 
           </button>
         ))}
       </div>
+      <button
+        className="menu-btn glass"
+        type="button"
+        aria-expanded={open}
+        aria-controls="nav-links"
+        aria-label={lang === 'it' ? 'Menu' : 'Menu'}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span />
+        <span />
+      </button>
     </nav>
   )
 }
