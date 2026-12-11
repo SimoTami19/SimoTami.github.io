@@ -5,7 +5,8 @@ const KEY = 'st-3d'
 function hasWebGL(): boolean {
   try {
     const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+    // three.js (r163+) only supports WebGL 2
+    return !!c.getContext('webgl2')
   } catch {
     return false
   }
