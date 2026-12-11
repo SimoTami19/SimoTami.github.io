@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Ref } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { WORKS, type WorkListItem, type WorkSection, type WorksLang } from '../data/works'
 import type { Lang } from '../i18n'
@@ -48,6 +48,28 @@ function SectionCard({ section, onOpen }: { section: WorkSection; onOpen: (item:
 function WorkDetail({ item, data, onClose }: { item: WorkListItem; data: WorksLang; onClose: () => void }) {
   const [banner, ...rest] = item.images ?? []
   const isLogo = banner?.src.endsWith('.svg')
+
+  // Move focus into the dialog, keep Tab inside it, and give focus back on close.
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
+    closeRef.current?.focus()
+    return () => opener?.focus()
+  }, [])
+  const trapTab = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab' || !dialogRef.current) return
+    const els = dialogRef.current.querySelectorAll<HTMLElement>('button, a[href]')
+    const first = els[0]
+    const last = els[els.length - 1]
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
   return (
     <>
       <motion.div
@@ -63,12 +85,14 @@ function WorkDetail({ item, data, onClose }: { item: WorkListItem; data: WorksLa
         role="dialog"
         aria-modal="true"
         aria-label={item.name}
+        ref={dialogRef}
+        onKeyDown={trapTab}
         initial={{ opacity: 0, scale: 0.985, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.99, y: 6 }}
         transition={{ duration: 0.42, ease: EASE }}
       >
-        <button className="wk-detail-close" onClick={onClose} aria-label={data.closeLabel}>
+        <button className="wk-detail-close" ref={closeRef} onClick={onClose} aria-label={data.closeLabel}>
           <CloseIcon />
         </button>
 
