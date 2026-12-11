@@ -11,11 +11,16 @@ const LINKS: { href: string; en: string; it: string }[] = [
 export default function Nav({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   const [open, setOpen] = useState(false)
   const linksRef = useRef<HTMLDivElement>(null)
+  const menuBtnRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!open) return
     // The links come before the toggle in the DOM, so move focus into the opened menu.
     linksRef.current?.querySelector('a')?.focus({ preventScroll: true })
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      menuBtnRef.current?.focus({ preventScroll: true })
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
@@ -45,6 +50,7 @@ export default function Nav({ lang, setLang }: { lang: Lang; setLang: (l: Lang) 
       </div>
       <button
         className="menu-btn glass"
+        ref={menuBtnRef}
         type="button"
         aria-expanded={open}
         aria-controls="nav-links"
