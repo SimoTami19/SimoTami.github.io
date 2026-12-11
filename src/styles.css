@@ -1025,6 +1025,7 @@ img {
 }
 .menu-btn {
   all: unset;
+  pointer-events: auto;
   cursor: pointer;
   display: none;
   place-content: center;
